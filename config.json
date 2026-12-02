@@ -1,0 +1,20 @@
+{
+  "timezone": "Asia/Shanghai",
+  "date": "2026-12-02",
+  "title": "X 日报",
+  "min_items": 8,
+  "max_items": 12,
+  "column_targets": {
+    "科技与AI": 4,
+    "国内外要闻": 4,
+    "当天高互动讨论": 4
+  },
+  "weights": {
+    "like": 1,
+    "repost": 2,
+    "reply": 1.5,
+    "quote": 2,
+    "recency": 36
+  },
+  "note": "样本 inbox，只用于验证从收件到单文件 HTML 的流程。条目、数字和人名都是虚构的。"
+}
