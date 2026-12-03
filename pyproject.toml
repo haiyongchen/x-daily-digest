@@ -1,7 +1,7 @@
 [project]
 name = "xdigest"
-version = "0.1.0"
-description = "从本地 inbox 生成每日 X 新闻 HTML 简报"
+version = "0.2.0"
+description = "从本地 inbox 生成 Grok Bot 热门技能 HTML 排行"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

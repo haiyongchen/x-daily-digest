@@ -1,4 +1,4 @@
-"""JSON config for one digest run. Timezone is fixed to Asia/Shanghai."""
+"""JSON config for one ranking run. Timezone is fixed to Asia/Shanghai."""
 
 from __future__ import annotations
 
@@ -8,9 +8,8 @@ from datetime import date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from xdigest.columns import COLUMNS
-
 TIMEZONE_NAME = "Asia/Shanghai"
+WINDOW_DAYS = 7
 
 DEFAULT_SPAM_TERMS: tuple[str, ...] = (
     "优惠码",
@@ -36,12 +35,6 @@ DEFAULT_SPAM_TERMS: tuple[str, ...] = (
     "affiliate",
 )
 
-DEFAULT_TARGETS: dict[str, int] = {
-    "科技与AI": 4,
-    "国内外要闻": 4,
-    "当天高互动讨论": 4,
-}
-
 
 @dataclass(frozen=True)
 class Weights:
@@ -49,6 +42,8 @@ class Weights:
     repost: float = 2.0
     reply: float = 1.5
     quote: float = 2.0
+    bookmark: float = 1.0
+    # Tie-break only. Not added to the score shown on the page.
     recency: float = 36.0
 
 
@@ -56,13 +51,12 @@ class Weights:
 class Config:
     timezone: str
     date: date | None
+    window_start: date | None
+    window_end: date | None
     title: str
-    min_items: int
     max_items: int
-    column_targets: dict[str, int]
     weights: Weights
     spam_terms: tuple[str, ...]
-    note: str
 
     @property
     def tz(self) -> ZoneInfo:
@@ -73,13 +67,12 @@ def default_config() -> Config:
     return Config(
         timezone=TIMEZONE_NAME,
         date=None,
-        title="X 日报",
-        min_items=8,
-        max_items=12,
-        column_targets=dict(DEFAULT_TARGETS),
+        window_start=None,
+        window_end=None,
+        title="Grok Bot 热门技能",
+        max_items=10,
         weights=Weights(),
         spam_terms=DEFAULT_SPAM_TERMS,
-        note="",
     )
 
 
@@ -105,72 +98,55 @@ def config_from_dict(payload: dict) -> Config:
     base = default_config()
     timezone = payload.get("timezone", TIMEZONE_NAME)
     if timezone != TIMEZONE_NAME:
-        raise ConfigError("v1 只支持时区 Asia/Shanghai")
+        raise ConfigError("只支持时区 Asia/Shanghai")
 
     digest_date = base.date
     if "date" in payload and payload["date"] not in (None, ""):
-        digest_date = _parse_date(payload["date"])
+        digest_date = _parse_date(payload["date"], "date")
 
     title = payload.get("title", base.title)
     if not isinstance(title, str) or not title.strip():
         raise ConfigError("title 必须是非空字符串")
 
-    min_items = _nonneg_int(payload.get("min_items", base.min_items), "min_items")
-    max_items = _nonneg_int(payload.get("max_items", base.max_items), "max_items")
-    if min_items > max_items:
-        raise ConfigError("min_items 不能大于 max_items")
-    if max_items < 1:
-        raise ConfigError("max_items 至少为 1")
-
-    targets = dict(DEFAULT_TARGETS)
-    if "column_targets" in payload and payload["column_targets"] is not None:
-        raw_targets = payload["column_targets"]
-        if not isinstance(raw_targets, dict):
-            raise ConfigError("column_targets 必须是对象")
-        for key, value in raw_targets.items():
-            if key not in COLUMNS:
-                raise ConfigError(f"未知栏目：{key}")
-            targets[key] = _nonneg_int(value, f"column_targets.{key}")
-
+    max_items = _positive_int(payload.get("max_items", base.max_items), "max_items")
     weights = _weights(payload.get("weights"))
     spam_terms = base.spam_terms
     if "spam_terms" in payload and payload["spam_terms"] is not None:
         raw_terms = payload["spam_terms"]
-        if not isinstance(raw_terms, list) or not all(isinstance(t, str) and t.strip() for t in raw_terms):
+        if not isinstance(raw_terms, list) or not all(isinstance(term, str) and term.strip() for term in raw_terms):
             raise ConfigError("spam_terms 必须是非空字符串数组")
-        spam_terms = tuple(t.strip() for t in raw_terms)
-
-    note = payload.get("note", "")
-    if note is None:
-        note = ""
-    if not isinstance(note, str):
-        raise ConfigError("note 必须是字符串")
+        spam_terms = tuple(term.strip() for term in raw_terms)
 
     return Config(
         timezone=TIMEZONE_NAME,
         date=digest_date,
+        window_start=_optional_date(payload, "window_start"),
+        window_end=_optional_date(payload, "window_end"),
         title=title.strip(),
-        min_items=min_items,
         max_items=max_items,
-        column_targets=targets,
         weights=weights,
         spam_terms=spam_terms,
-        note=note.strip(),
     )
 
 
-def _parse_date(value: object) -> date:
+def _optional_date(payload: dict, field: str) -> date | None:
+    if field not in payload or payload[field] in (None, ""):
+        return None
+    return _parse_date(payload[field], field)
+
+
+def _parse_date(value: object, field: str) -> date:
     if not isinstance(value, str):
-        raise ConfigError("date 必须是 YYYY-MM-DD 字符串")
+        raise ConfigError(f"{field} 必须是 YYYY-MM-DD 字符串")
     try:
         return date.fromisoformat(value)
     except ValueError as exc:
-        raise ConfigError("date 必须是 YYYY-MM-DD") from exc
+        raise ConfigError(f"{field} 必须是 YYYY-MM-DD") from exc
 
 
-def _nonneg_int(value: object, label: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ConfigError(f"{label} 必须是大于等于 0 的整数")
+def _positive_int(value: object, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ConfigError(f"{label} 必须是大于等于 1 的整数")
     return value
 
 
@@ -185,6 +161,7 @@ def _weights(value: object) -> Weights:
         "repost": base.repost,
         "reply": base.reply,
         "quote": base.quote,
+        "bookmark": base.bookmark,
         "recency": base.recency,
     }
     for key in data:
