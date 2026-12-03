@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Grok Bot 热门技能</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg-page: #F6F5F1;
+  --bg-card: #FFFFFF;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6B7280;
+  --accent-primary: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-soft: #EFF6FF;
+  --border-subtle: #E5E4DE;
+  --border-strong: #D1CFC7;
+  --metric-text: #4B5563;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+}
+.digest-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+.masthead {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--text-primary);
+  border-radius: 10px;
+  padding: 20px 20px 16px;
+  margin-bottom: 16px;
+}
+.masthead-top { margin-bottom: 10px; }
+.edition-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.masthead-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.masthead-meta {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.brief-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.rank {
+  flex: none;
+  min-width: 1.6em;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+.brief-title {
+  margin: 0;
+  flex: 1;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.example-tag {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.brief-summary {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.brief-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.author-row { margin: 0; }
+.author-label { color: var(--text-muted); }
+.author-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.author-handle {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.score-line {
+  margin: 0;
+  color: var(--metric-text);
+  font-variant-numeric: tabular-nums;
+}
+.score-line strong {
+  font-weight: 600;
+  color: var(--metric-text);
+}
+.engagement-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--metric-text);
+  font-variant-numeric: tabular-nums;
+}
+.engagement-item { display: inline-flex; align-items: baseline; gap: 4px; }
+.metric-label { color: var(--text-muted); font-size: 12px; }
+.metric-value { font-weight: 600; color: var(--metric-text); font-size: 13px; }
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+}
+.link-item { color: var(--text-muted); }
+a {
+  color: var(--accent-primary);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+a:hover { color: var(--accent-hover); border-bottom-color: var(--accent-hover); }
+a:focus-visible {
+  color: var(--accent-hover);
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.empty {
+  margin: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 20px 18px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.digest-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-strong);
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.digest-footer p { margin: 0; }
+@media (min-width: 640px) {
+  .digest-shell { padding: 32px 24px 64px; }
+  .masthead { padding: 24px 26px 18px; }
+  .masthead-title { font-size: 28px; }
+  .brief-card { padding: 18px 22px; }
+}
+@media print {
+  body { background: #fff; }
+  .brief-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="digest-shell">
+<header class="masthead">
+<div class="masthead-top"><span class="edition-tag">Top 10</span></div>
+<h1 class="masthead-title">Grok Bot 热门技能</h1>
+<p class="masthead-meta">统计周期：2026年11月26日至2026年12月2日（上海时区，近7天）</p>
+</header>
+<main>
+<ol class="item-list">
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">1</span>
+<h2 class="brief-title">会议纪要整理</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">将会议记录整理为议题、决定事项和后续任务。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">纪衡</span><span class="author-handle">@jiheng</span></p>
+<p class="score-line">互动：<strong class="metric-value">191</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">100</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">25</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">14</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">5</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">10</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/jiheng/status/meeting-1" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/meeting-notes" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">2</span>
+<h2 class="brief-title">文本分类模板</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">按主题为输入文本添加分类标签。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">许年</span><span class="author-handle">@xunian</span></p>
+<p class="score-line">互动：<strong class="metric-value">100</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">60</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">10</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">8</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">2</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">4</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/xunian/status/classify" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot-template/text-labels" target="_blank" rel="noopener noreferrer">查看模板</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">3</span>
+<h2 class="brief-title">行程草拟</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">根据日期和城市列出交通与停留点。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">贺临</span><span class="author-handle">@helin</span></p>
+<p class="score-line">互动：<strong class="metric-value">69</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">40</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">8</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">6</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">2</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/helin/status/itinerary" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="grokbot://skill/itinerary-draft" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">4</span>
+<h2 class="brief-title">邮件摘要</h2>
+<span class="example-tag">示例</span>
+</div>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">沈知</span><span class="author-handle">@shenzhi</span></p>
+<p class="score-line">互动：<strong class="metric-value">51</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">30</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">6</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">4</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">1</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">1</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/shenzhi/status/mail" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/mail-digest" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">5</span>
+<h2 class="brief-title">阅读清单</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">把链接按主题收成一份清单。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">周宁</span><span class="author-handle">@zhouning</span></p>
+<p class="score-line">互动：<strong class="metric-value">37</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">24</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">4</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">2</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">1</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">0</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/zhouning/status/reading" target="_blank" rel="noopener noreferrer">查看原帖</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">6</span>
+<h2 class="brief-title">代码评审提示</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">按风险列出改动和需要补的测试。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">唐果</span><span class="author-handle">@tangguo</span></p>
+<p class="score-line">互动：<strong class="metric-value">30</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">18</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">3</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">2</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">3</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/tangguo/status/review" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/review-notes" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">7</span>
+<h2 class="brief-title">表格清洗</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">去掉空行并统一日期格式。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">林舟</span><span class="author-handle">@linzhou</span></p>
+<p class="score-line">互动：<strong class="metric-value">21</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">12</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">2</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">2</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">1</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/linzhou/status/table" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/table-clean" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">8</span>
+<h2 class="brief-title">周报草稿</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">按本周完成、阻塞和下周计划三段来写。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">北窗</span><span class="author-handle">@beichuang</span></p>
+<p class="score-line">互动：<strong class="metric-value">13</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">10</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">1</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">1</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/beichuang/status/weekly" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/weekly-draft" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">9</span>
+<h2 class="brief-title">字幕校对</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">对照时间轴改正错字。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">陈屿</span><span class="author-handle">@chenyu</span></p>
+<p class="score-line">互动：<strong class="metric-value">10</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">8</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">1</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">0</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/chenyu/status/captions" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/captions" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+<li class="brief-card">
+<div class="card-head">
+<span class="rank">10</span>
+<h2 class="brief-title">术语表</h2>
+<span class="example-tag">示例</span>
+</div>
+<p class="brief-summary">把帖文里的缩写整理成对照表。</p>
+<div class="brief-meta">
+<p class="author-row"><span class="author-label">作者：</span><span class="author-name">何慢</span><span class="author-handle">@heman</span></p>
+<p class="score-line">互动：<strong class="metric-value">9</strong></p>
+<ul class="engagement-list" aria-label="互动数据"><li class="engagement-item"><span class="metric-label">赞</span><span class="metric-value">6</span></li><li class="engagement-item"><span class="metric-label">转发</span><span class="metric-value">1</span></li><li class="engagement-item"><span class="metric-label">评论</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">引用</span><span class="metric-value">0</span></li><li class="engagement-item"><span class="metric-label">收藏</span><span class="metric-value">1</span></li></ul>
+<p class="link-row"><span class="link-item">原帖：<a class="source-link" href="https://x.com/heman/status/glossary" target="_blank" rel="noopener noreferrer">查看原帖</a></span><span class="link-item">分享：<a class="source-link" href="https://x.ai/bot/glossary" target="_blank" rel="noopener noreferrer">添加技能</a></span></p>
+</div>
+</li>
+</ol>
+</main>
+<footer class="digest-footer">
+<p>来源：X公开帖及其中的技能或模板分享信息。互动数据按页面可取得的字段统计；同一技能相关帖文合并排序。互动反映帖子表现，不代表安装量或实际使用人数。</p>
+</footer>
+</div>
+</body>
+</html>
